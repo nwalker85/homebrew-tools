@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_repo="${1:-/Users/nate/src/tools/noise-watch}"
+formula="${2:-/Users/nate/src/tools/homebrew-tools/Formula/noise-watch.rb}"
+
+revision="$(git -C "$source_repo" rev-parse HEAD)"
+REVISION="$revision" perl -0pi -e 's/revision: "(?:[0-9a-fA-F]+|LOCAL_REVISION_PLACEHOLDER)"/revision: "$ENV{REVISION}"/' "$formula"
