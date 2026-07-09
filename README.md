@@ -12,6 +12,7 @@ brew tap nate/tools ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/homebrew-tool
 
 ```sh
 brew install nate/tools/noise-watch
+brew install nate/tools/reclaim-space
 ```
 
 ## Repository Model
@@ -29,3 +30,10 @@ brew install nate/tools/noise-watch
 4. Run `brew install --build-from-source Formula/<name>.rb` from a machine that
    can access the private Forgejo source repo.
 5. Open a PR in Forgejo and merge after review.
+
+## Formulae
+
+| Formula | Purpose |
+| --- | --- |
+| `noise-watch` | macOS audio/notification diagnostics |
+| `reclaim-space` | Rust/Ratatui disk cleanup cockpit |
