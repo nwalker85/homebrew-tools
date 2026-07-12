@@ -5,8 +5,8 @@ class FrsConsole < Formula
   desc "Rust/Ratatui operator console for the Forgejo runner scheduler"
   homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/forgejo-runner-scheduler"
   url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/forgejo-runner-scheduler.git",
-      tag:      "frs-console-v0.1.0",
-      revision: "a9d3cde993772f1220d8da8a9ce1f607abb65ac3"
+      tag:      "frs-console-v0.1.1",
+      revision: "c7927e0744932ab2bade07cd94336833f70f6d61"
   license "MIT"
 
   depends_on "rust" => :build
