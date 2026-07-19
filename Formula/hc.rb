@@ -6,8 +6,8 @@ class Hc < Formula
   homepage "file:///Users/nate/src/tools/heimdall-trigger"
   url "file:///Users/nate/src/tools/heimdall-trigger",
       using:    :git,
-      tag:      "v0.1.2",
-      revision: "6f41b5d8276a9006f42743017b6f3faead5fc4af"
+      tag:      "v0.1.3",
+      revision: "c4844e5e03194f2c638d082051e99605b19280e8"
   license :cannot_represent
 
   depends_on "rust" => :build
@@ -17,7 +17,8 @@ class Hc < Formula
   end
 
   test do
-    assert_match "Heimdall operator console", shell_output("#{bin}/hc --help")
+    assert_match "Heimdall operator console and CLI", shell_output("#{bin}/hc --help")
     assert_match "owner:Sallie", shell_output("#{bin}/hc --demo-state")
+    assert_match "heimdall", shell_output("#{bin}/hc config")
   end
 end
