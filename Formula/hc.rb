@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+# Homebrew formula for hc.
+class Hc < Formula
+  desc "Rust/Ratatui Heimdall operator console"
+  homepage "file:///Users/nate/src/tools/heimdall-trigger"
+  url "file:///Users/nate/src/tools/heimdall-trigger",
+      using:    :git,
+      tag:      "v0.1.0",
+      revision: "1e7d30a99cd664d19d2ae561dc71b85390656aa4"
+  license :cannot_represent
+
+  depends_on "rust" => :build
+
+  def install
+    system "cargo", "install", "--locked", "--path", ".", "--root", prefix
+  end
+
+  test do
+    assert_match "Heimdall operator console", shell_output("#{bin}/hc --help")
+    assert_match "owner:Sallie", shell_output("#{bin}/hc --demo-state")
+  end
+end
