@@ -6,8 +6,8 @@ class Hc < Formula
   homepage "file:///Users/nate/src/tools/heimdall-trigger"
   url "file:///Users/nate/src/tools/heimdall-trigger",
       using:    :git,
-      tag:      "v0.1.0",
-      revision: "1e7d30a99cd664d19d2ae561dc71b85390656aa4"
+      tag:      "v0.1.1",
+      revision: "7ec6b6000eef6fb762d1c4a6459167b4f5448809"
   license :cannot_represent
 
   depends_on "rust" => :build
