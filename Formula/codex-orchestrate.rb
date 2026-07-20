@@ -7,8 +7,8 @@ class CodexOrchestrate < Formula
   desc "Task-file driven Codex worker orchestration CLI"
   homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/codex-orchestrate"
   url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/codex-orchestrate.git",
-      tag:      "v0.1.0",
-      revision: "c2aae08029cb209dc5caae51bfa4a3e0442e1c07"
+      tag:      "v0.2.0",
+      revision: "88ed59e81abc42d5da2ec0b48ff58a1fef67456e"
   license :cannot_represent
 
   depends_on "libyaml"
@@ -31,7 +31,7 @@ class CodexOrchestrate < Formula
   end
 
   test do
-    assert_match "codex-orchestrate 0.1.0", shell_output("#{bin}/codex-orchestrate --version")
+    assert_match "codex-orchestrate 0.2.0", shell_output("#{bin}/codex-orchestrate --version")
 
     (testpath/"workflow.yaml").write <<~YAML
       name: brew-smoke
