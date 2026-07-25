@@ -5,12 +5,13 @@ class Doom < Formula
   desc "Latveria thought-container engine and RedZone command deck"
   homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/doomstadt"
   url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/doomstadt.git",
-      tag:      "v0.1.1",
-      revision: "81326da21109fbda81c388c314e773c8bfdbc827"
+      tag:      "v0.1.2",
+      revision: "bfddcbbd836e611929c3e913ba0ca4a9fdab9bbc"
   license :cannot_represent
 
   depends_on "rust" => :build
   depends_on "python@3.12"
+  depends_on "tmux"
 
   def install
     python = formula_opt_bin("python@3.12")/"python3.12"
@@ -34,10 +35,12 @@ class Doom < Formula
   end
 
   test do
-    assert_match "doom 0.1.0", shell_output("#{bin}/doom --version")
+    assert_match "doom 0.1.2", shell_output("#{bin}/doom --version")
 
     ENV["DOOM_HOME"] = testpath/"latveria"
     assert_match "doom hub ready", shell_output("#{bin}/doom hub")
+    assert_match '"mode": "status"', shell_output("#{bin}/doom hub --status --json")
+    assert_match "doom command deck", shell_output("#{bin}/doom ui --wire --once")
     assert_match "redzone director", shell_output("#{bin}/doom ui --redzone --once")
   end
 end
