@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="${BASH_SOURCE[0]%/*}"
+script_dir="$(cd "$script_dir" && pwd)"
+repo_root="$(cd "$script_dir/.." && pwd)"
+
+if [[ "${1:-}" == "--root" ]]; then
+  [[ -n "${2:-}" ]] || {
+    echo "missing value for --root" >&2
+    exit 2
+  }
+  repo_root="$(cd "$2" && pwd)"
+  shift 2
+fi
+[[ "$#" -eq 0 ]] || {
+  echo "unexpected arguments: $*" >&2
+  exit 2
+}
+
+ruby_bin="${RUBY:-ruby}"
+
+shopt -s nullglob
+test_files=("$repo_root"/test/*_test.rb)
+formulae=("$repo_root"/Formula/*.rb)
+yaml_files=(
+  "$repo_root"/.forgejo/workflows/*.yml
+  "$repo_root"/.forgejo/workflows/*.yaml
+  "$repo_root"/policy/*.yml
+  "$repo_root"/policy/*.yaml
+  "$repo_root"/release-candidates/*.yml
+  "$repo_root"/release-candidates/*.yaml
+)
+shopt -u nullglob
+
+if (( ${#test_files[@]} > 0 )); then
+  for test_file in "${test_files[@]}"; do
+    "$ruby_bin" "$test_file"
+  done
+fi
+
+echo "RUN formula syntax and policy gate"
+"$ruby_bin" "$script_dir/validate-formulae" --root "$repo_root"
+echo "PASS formula syntax and policy gate"
+
+if (( ${#yaml_files[@]} == 0 )); then
+  echo "FAIL YAML syntax gate: no workflow, policy, or release-candidate YAML files found" >&2
+  exit 1
+fi
+
+echo "RUN YAML syntax gate"
+"$ruby_bin" -e '
+  require "yaml"
+
+  ARGV.each do |path|
+    begin
+      YAML.safe_load_file(path, permitted_classes: [], aliases: false)
+    rescue Psych::Exception => error
+      warn "#{path}: YAML syntax check failed: #{error.message}"
+      exit 1
+    end
+  end
+' "${yaml_files[@]}"
+echo "PASS YAML syntax gate"
+
+if command -v brew >/dev/null 2>&1; then
+  audit_cache="${HOMEBREW_CACHE:-${TMPDIR:-/tmp}/homebrew-tools-audit-cache}"
+  mkdir -p "$audit_cache"
+  HOMEBREW_NO_AUTO_UPDATE=1 \
+    HOMEBREW_NO_INSTALL_FROM_API=1 \
+    HOMEBREW_CACHE="$audit_cache" \
+    brew audit --formula --strict --display-filename "${formulae[@]}"
+else
+  echo "SKIP brew audit: release-only; brew is unavailable on this runner; run on a trusted macOS release host"
+fi
+
+echo "SKIP brew test: release-only; formula installation is outside Forgejo CI; run on a trusted macOS release host"

@@ -1,0 +1,29 @@
+schema_version: 1
+tool: import-backup
+upstream:
+  repository: nate/import-backup
+evidence:
+  observed_at: "2026-07-29"
+  source: supervisor-supplied-read-only-forgejo-tag-inventory
+  tags: []
+release:
+  status: blocked-no-immutable-tag
+  tag:
+  revision:
+  source_url:
+  archive_sha256:
+formula:
+  installable: false
+  path:
+build:
+  command:
+smoke:
+  command:
+  expected:
+requirements:
+  tag: A real upstream SemVer tag created after the upstream change merges.
+  revision: The full lowercase 40-character commit peeled from that exact tag.
+  source_verification: The confirmed Forgejo source URL plus proof that the tag resolves to the recorded revision.
+  archive_sha256: Required only if the formula uses an archive; calculate it from the exact downloaded bytes.
+  build_command: The exact locked, source-built command proven in a clean checkout of the tagged revision.
+  smoke_proof: A non-destructive command and literal expected result that exercise the installed CLI.

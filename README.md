@@ -17,23 +17,46 @@ brew install nate/tools/reclaim-space
 
 ## Repository Model
 
-- This tap repository contains Homebrew formulae only.
+- Installable formulae live only under `Formula/`.
 - CLI source code lives in its own repo, tagged with SemVer releases.
 - Formulae should point at Forgejo git tags over SSH for private tools.
 - Do not vendor large source trees or generated binaries into the tap.
+- `release-candidates/` contains non-installable preparation metadata for
+  upstream tools that do not yet have immutable tags.
 
-## Release Flow
+## Validation
 
-1. Land and tag the CLI source repo, for example `noise-watch` at `v0.1.0`.
-2. Update the matching formula in `Formula/`.
-3. Run `brew audit --formula Formula/<name>.rb` where practical.
-4. Run `brew install --build-from-source Formula/<name>.rb` from a machine that
-   can access the private Forgejo source repo.
-5. Open a PR in Forgejo and merge after review.
+```sh
+ruby test/tap_validator_test.rb
+scripts/validate-formulae
+scripts/ci-validate
+```
+
+Forgejo CI uses the substantiated `docker` runner label. The CI driver runs the
+Ruby tests, formula syntax/policy validation, and workflow/policy/candidate
+YAML parsing there. Because Homebrew is outside the Docker runner contract, it
+reports both `brew audit` and `brew test` as skipped, release-only checks when
+Homebrew is unavailable.
+
+Strict audit, source installation, and formula tests run later on a trusted
+macOS release host with authorized private-source access. When
+`scripts/ci-validate` is invoked on such a host, it runs the strict offline
+audit; formula installation and `brew test` remain explicit release-gate
+commands.
+
+See:
+
+- [formula release governance](docs/formula-release-governance.md)
+- [untagged release candidates](docs/release-candidates.md)
+- [open formula PR drift](docs/formula-drift.md)
 
 ## Formulae
 
 | Formula | Purpose |
 | --- | --- |
+| `codex-orchestrate` | Task-file driven Codex worker orchestration |
+| `doom` | Latveria thought-container engine and command deck |
+| `frs-console` | Forgejo runner scheduler operator console |
+| `hc` | Heimdall operator console; local-source debt is grandfathered exactly |
 | `noise-watch` | macOS audio/notification diagnostics |
 | `reclaim-space` | Rust/Ratatui disk cleanup cockpit |

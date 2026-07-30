@@ -1,0 +1,355 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "open3"
+require "rbconfig"
+require "ripper"
+require "yaml"
+
+root = Dir.pwd
+if ARGV.first == "--root"
+  ARGV.shift
+  root = File.expand_path(ARGV.shift || abort("missing value for --root"))
+end
+abort("unexpected arguments: #{ARGV.join(' ')}") unless ARGV.empty?
+
+manifest_path = File.join(root, "policy", "formula-file-url-debt.yml")
+manifest = YAML.safe_load_file(manifest_path, permitted_classes: [], aliases: false)
+violations = []
+expected_uses = []
+
+unless manifest["version"] == 1
+  violations << "policy/formula-file-url-debt.yml: version must be 1"
+end
+
+Array(manifest["debts"]).each_with_index do |debt, debt_index|
+  context = "policy/formula-file-url-debt.yml: debts[#{debt_index}]"
+  %w[path reason owner remediation].each do |field|
+    value = debt[field]
+    violations << "#{context}: missing required #{field}" unless value.is_a?(String) && !value.strip.empty?
+  end
+
+  allowances = debt["allowances"]
+  unless allowances.is_a?(Array) && !allowances.empty?
+    violations << "#{context}: allowances must be a non-empty array"
+    next
+  end
+
+  allowances.each_with_index do |allowance, allowance_index|
+    allowance_context = "#{context}.allowances[#{allowance_index}]"
+    %w[directive url].each do |field|
+      value = allowance[field]
+      violations << "#{allowance_context}: missing required #{field}" unless value.is_a?(String) && !value.strip.empty?
+    end
+    next unless debt["path"].is_a?(String) &&
+                allowance["directive"].is_a?(String) &&
+                allowance["url"].is_a?(String)
+
+    expected_uses << {
+      "path" => debt["path"],
+      "directive" => allowance["directive"],
+      "url" => allowance["url"]
+    }
+  end
+end
+
+formula_paths = Dir.glob(File.join(root, "Formula", "*.rb")).sort
+violations << "no Formula/*.rb files found" if formula_paths.empty?
+
+static_string = nil
+static_string = lambda do |node|
+  next unless node.is_a?(Array)
+
+  case node[0]
+  when :string_literal
+    static_string.call(node[1])
+  when :string_content
+    parts = node.drop(1).map { |part| static_string.call(part) }
+    parts.all? ? parts.join : nil
+  when :string_concat
+    left = static_string.call(node[1])
+    right = static_string.call(node[2])
+    left && right ? left + right : nil
+  when :@tstring_content
+    node[1]
+  end
+end
+
+arguments = nil
+arguments = lambda do |node|
+  next [] unless node.is_a?(Array)
+
+  case node[0]
+  when :arg_paren
+    arguments.call(node[1])
+  when :args_add_block
+    Array(node[1])
+  when :args_add
+    arguments.call(node[1]) + [node[2]]
+  when :args_new
+    []
+  else
+    []
+  end
+end
+
+keyword_pairs = lambda do |node|
+  next unless node.is_a?(Array)
+
+  case node[0]
+  when :bare_assoc_hash
+    Array(node[1])
+  when :hash
+    association_list = node[1]
+    association_list&.first == :assoclist_from_args ? Array(association_list[1]) : []
+  end
+end
+
+call_info = lambda do |node|
+  next unless node.is_a?(Array)
+
+  token, argument_node = case node[0]
+                         when :command
+                           [node[1], node[2]]
+                         when :method_add_arg
+                           callable = node[1]
+                           next unless callable&.first == :fcall
+
+                           [callable[1], node[2]]
+                         else
+                           next
+                         end
+  next unless token&.first == :@ident
+
+  positional = []
+  keywords = {}
+  arguments.call(argument_node).each do |argument|
+    pairs = keyword_pairs.call(argument)
+    unless pairs
+      positional << argument
+      next
+    end
+
+    pairs.each do |pair|
+      next unless pair&.first == :assoc_new && pair[1]&.first == :@label
+
+      keywords[pair[1][1].delete_suffix(":")] = pair[2]
+    end
+  end
+
+  {
+    "name" => token[1],
+    "line" => token[2][0],
+    "positional" => positional,
+    "keywords" => keywords
+  }
+end
+
+formula_data_by_path = formula_paths.to_h do |path|
+  relative_path = path.delete_prefix("#{root}/")
+  scopes = []
+  directives = []
+  walk = nil
+  walk = lambda do |node, scope|
+    next unless node.is_a?(Array)
+
+    case node[0]
+    when :class
+      formula_scope = {
+        "top_level" => true,
+        "subject" => nil,
+        "sources" => [],
+        "sha256s" => []
+      }
+      scopes << formula_scope
+      walk.call(node[3], formula_scope)
+    when :def, :defs
+      next
+    when :method_add_block
+      info = call_info.call(node[1])
+      if info && %w[resource patch].include?(info["name"])
+        label = if info["name"] == "resource"
+                  name = static_string.call(info["positional"].first)
+                  name ? "resource #{name}" : "resource"
+                else
+                  "patch"
+                end
+        child_scope = {
+          "top_level" => false,
+          "subject" => label,
+          "sources" => [],
+          "sha256s" => []
+        }
+        scopes << child_scope
+        walk.call(node[2], child_scope)
+      else
+        walk.call(node[2], scope)
+      end
+    when :command, :method_add_arg
+      info = call_info.call(node)
+      next unless info && scope
+
+      value = static_string.call(info["positional"].first)
+      case info["name"]
+      when "url"
+        directives << {
+          "path" => relative_path,
+          "line" => info["line"],
+          "directive" => "url",
+          "url" => value
+        }
+        scope["sources"] << {
+          "path" => relative_path,
+          "line" => info["line"],
+          "top_level" => scope["top_level"],
+          "subject" => scope["subject"],
+          "url" => value,
+          "tag" => static_string.call(info["keywords"]["tag"]),
+          "revision" => static_string.call(info["keywords"]["revision"])
+        }
+      when "homepage", "mirror"
+        directives << {
+          "path" => relative_path,
+          "line" => info["line"],
+          "directive" => info["name"],
+          "url" => value
+        }
+      when "sha256"
+        scope["sha256s"] << {
+          "line" => info["line"],
+          "value" => value
+        }
+      end
+    else
+      node.each { |child| walk.call(child, scope) if child.is_a?(Array) }
+    end
+  end
+
+  walk.call(Ripper.sexp(File.read(path)), nil)
+  stanzas = scopes.flat_map do |scope|
+    scope["sources"].map do |source|
+      checksum = scope["sha256s"].min_by do |candidate|
+        (candidate["line"] - source["line"]).abs
+      end
+      source.merge("sha256" => checksum&.fetch("value"))
+    end
+  end
+  [path, { "stanzas" => stanzas, "directives" => directives }]
+end
+
+actual_uses = formula_data_by_path.values.flat_map do |data|
+  data["directives"].filter_map do |directive|
+    if directive["url"].nil?
+      unless directive["directive"] == "url"
+        violations << "#{directive['path']}:#{directive['line']}: " \
+                      "#{directive['directive']} URL must be a static string"
+      end
+      next
+    end
+
+    directive if directive["url"].start_with?("file://")
+  end
+end
+
+remaining_expected = expected_uses.dup
+actual_uses.each do |actual|
+  match = remaining_expected.index do |expected|
+    expected.all? { |key, value| actual[key] == value }
+  end
+  if match
+    remaining_expected.delete_at(match)
+  else
+    violations << "#{actual['path']}:#{actual['line']}: " \
+                  "unapproved file:// URL #{actual['url']} (#{actual['directive']})"
+  end
+end
+
+remaining_expected.each do |expected|
+  violations << "policy/formula-file-url-debt.yml: stale file:// debt allowance " \
+                "#{expected['path']} #{expected['directive']} #{expected['url']}"
+end
+
+formula_paths.each do |path|
+  relative_path = path.delete_prefix("#{root}/")
+  stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-c", path)
+  next if status.success?
+
+  details = [stdout, stderr].join.strip
+  violations << "#{relative_path}: Ruby syntax check failed: #{details}"
+end
+
+semver_tag = lambda do |tag|
+  match = /
+    \A
+    (?:[a-z0-9]+(?:-[a-z0-9]+)*-)?
+    v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)
+    (?:-(?<prerelease>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?
+    (?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?
+    \z
+  /x.match(tag.to_s)
+  next false unless match
+
+  prerelease = match[:prerelease]
+  prerelease.nil? || prerelease.split(".").all? do |identifier|
+    !identifier.match?(/\A\d+\z/) || identifier == "0" || !identifier.start_with?("0")
+  end
+end
+canonical_forgejo_git = %r{
+  \Assh://git@hrafngud\.taild7ad1f\.ts\.net:2222/
+  [a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*\.git\z
+}x
+
+formula_paths.each do |path|
+  relative_path = path.delete_prefix("#{root}/")
+  stanzas = formula_data_by_path.fetch(path).fetch("stanzas")
+  unless stanzas.any? { |stanza| stanza["top_level"] }
+    violations << "#{relative_path}: missing top-level source URL"
+    next
+  end
+
+  stanzas.each do |stanza|
+    source_url = stanza["url"]
+    subject = stanza["subject"]
+    unless source_url
+      label = subject ? "#{subject} source" : "source"
+      violations << "#{relative_path}: #{label} URL must be a static string"
+      next
+    end
+
+    if source_url.start_with?("file://")
+      next
+    elsif source_url.end_with?(".git")
+      unless source_url.match?(canonical_forgejo_git)
+        label = subject ? "#{subject} git source" : "git source"
+        violations << "#{relative_path}: #{label} must use canonical Forgejo SSH syntax"
+        next
+      end
+
+      tag = stanza["tag"]
+      revision = stanza["revision"]
+      tag_label = subject ? "#{subject} Forgejo tag" : "Forgejo tag"
+      revision_label = subject ? "#{subject} revision" : "revision"
+      violations << "#{relative_path}: #{tag_label} must be SemVer" unless semver_tag.call(tag)
+      unless revision&.match?(/\A[0-9a-f]{40}\z/)
+        violations << "#{relative_path}: #{revision_label} must be a full lowercase 40-character commit"
+      end
+    elsif source_url.match?(%r{\Ahttps?://})
+      sha256 = stanza["sha256"]
+      unless sha256&.match?(/\A[0-9a-f]{64}\z/)
+        label = subject ? "#{subject} archive" : "archive source"
+        violations << "#{relative_path}: #{label} must have a lowercase 64-character sha256"
+      end
+    else
+      label = subject ? "#{subject} source" : "source"
+      violations << "#{relative_path}: unsupported #{label} URL syntax"
+    end
+  end
+end
+
+if violations.empty?
+  puts "Formula policy validation passed"
+  exit 0
+end
+
+warn violations.join("\n")
+exit 1

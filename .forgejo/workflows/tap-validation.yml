@@ -1,0 +1,22 @@
+name: Tap validation
+
+"on":
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: docker
+    timeout-minutes: 15
+    steps:
+      - name: Check out the tap
+        uses: https://code.forgejo.org/actions/checkout@v4
+      - name: Install Ruby
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ruby-full
+      - name: Validate formulae and policy
+        run: scripts/ci-validate
