@@ -3,27 +3,37 @@ tool: import-backup
 upstream:
   repository: nate/import-backup
 evidence:
-  observed_at: "2026-07-29"
-  source: supervisor-supplied-read-only-forgejo-tag-inventory
-  tags: []
+  observed_at: "2026-07-30"
+  source: live-forgejo-tag-and-isolated-source-build
+  tags:
+    - v0.1.0
 release:
-  status: blocked-no-immutable-tag
-  tag:
-  revision:
-  source_url:
+  status: tagged-and-verified
+  tag: v0.1.0
+  revision: f46945a109d7c5560aab5aed9ae6230509efbac3
+  source_url: ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/import-backup.git
   archive_sha256:
 formula:
-  installable: false
-  path:
+  installable: true
+  path: Formula/import-backup.rb
+  runtime_dependencies: []
 build:
-  command:
+  command: 'cargo install --locked --path . --root "$PREFIX"'
+  result: succeeded
+  artifact: bin/import-backup
 smoke:
-  command:
-  expected:
+  command: import-backup --version && import-backup --help
+  expected: "version stdout: import-backup 0.1.0; help contains: iOS backup ingest with provenance"
+  result: succeeded
+operational:
+  smoke_scope: Packaging-only; version/help do not exercise a real backup import.
+  requirements:
+    - Set IOSLOGS_DIR or pass --ioslogs to a checkout containing tools/ingest/sources.json and Python loaders.
+    - Use bin/import-backup or equivalent injected ClickHouse, regen-token, and media-venv bootstrap for real imports.
 requirements:
-  tag: A real upstream SemVer tag created after the upstream change merges.
-  revision: The full lowercase 40-character commit peeled from that exact tag.
-  source_verification: The confirmed Forgejo source URL plus proof that the tag resolves to the recorded revision.
-  archive_sha256: Required only if the formula uses an archive; calculate it from the exact downloaded bytes.
-  build_command: The exact locked, source-built command proven in a clean checkout of the tagged revision.
-  smoke_proof: A non-destructive command and literal expected result that exercise the installed CLI.
+  tag: Live Forgejo v0.1.0 annotated tag verified.
+  revision: Live peeled tag resolved to the recorded full commit.
+  source_verification: Canonical Forgejo SSH URL and tag resolution verified with git ls-remote.
+  archive_sha256: Not applicable because the formula uses a tag plus commit-pinned git source.
+  build_command: Locked source install succeeded from the isolated tagged source.
+  smoke_proof: The isolated installed binary returned the recorded version and help text without running an import.

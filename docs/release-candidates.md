@@ -1,21 +1,24 @@
-# Untagged release candidates
+# Release candidates and promoted formulae
 
-The authenticated read-only Forgejo inventory supplied for 2026-07-29 contained
-no tags for:
+The initial 2026-07-29 inventory contained no tags for `ioslogs`, `labmon`, or
+`import-backup`, so the first candidate records were intentionally
+non-installable. On 2026-07-30, live Forgejo verification found annotated
+`v0.1.0` tags for all three tools, and each tag peeled to the exact revision
+recorded in its candidate file.
 
-- `nate/ioslogs`
-- `nate/labmon`
-- `nate/import-backup`
+Locked source installation and non-destructive version/help smoke checks then
+succeeded from isolated copies of those tagged revisions. The matching formulae
+are therefore promoted with `formula.installable: true`.
 
-Accordingly, this repository contains no `ioslogs`, `labmon`, or
-`import-backup` formula. The files in `release-candidates/` are non-installable
-preparation records, not Homebrew formulae and not evidence that a release
-exists.
+Candidate records remain the evidence handoff for both blocked and promoted
+formulae. A formula file alone is not evidence that a release exists.
 
 ## Required promotion evidence
 
 Each candidate stays `blocked-no-immutable-tag` with
-`formula.installable: false` until all of the following are recorded:
+`formula.installable: false` until all of the following are recorded. Once
+complete, set `release.status: tagged-and-verified`, add the formula, and
+promote `formula.installable` in the same reviewed change:
 
 1. The upstream implementation PR is merged.
 2. A real SemVer tag exists on the merged source.
@@ -33,6 +36,18 @@ Each candidate stays `blocked-no-immutable-tag` with
 
 A reviewer should reject promotion if a field was copied from an unmerged
 branch, inferred from a local checkout, or populated with a placeholder.
+
+## `import-backup` operational boundary
+
+The `import-backup` formula installs the Rust binary. Its version/help smoke
+proves only that the pinned source built and the command starts.
+
+A real import also needs an ioslogs loader checkout via `IOSLOGS_DIR` or
+`--ioslogs`; that checkout must contain `tools/ingest/sources.json` and the
+Python loaders. Operational runs should use the upstream `bin/import-backup`
+bootstrap wrapper, or an equivalent injected environment providing the
+ClickHouse credentials, dashboard regeneration token, and media virtual
+environment. Homebrew smoke does not access a backup or claim an import works.
 
 ## Candidate fields
 

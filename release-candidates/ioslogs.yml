@@ -3,27 +3,34 @@ tool: ioslogs
 upstream:
   repository: nate/ioslogs
 evidence:
-  observed_at: "2026-07-29"
-  source: supervisor-supplied-read-only-forgejo-tag-inventory
-  tags: []
+  observed_at: "2026-07-30"
+  source: live-forgejo-tag-and-isolated-source-build
+  tags:
+    - v0.1.0
 release:
-  status: blocked-no-immutable-tag
-  tag:
-  revision:
-  source_url:
+  status: tagged-and-verified
+  tag: v0.1.0
+  revision: a03cfdf4fbcab9368703a1042056caafbc0a4f5e
+  source_url: ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/ioslogs.git
   archive_sha256:
 formula:
-  installable: false
-  path:
+  installable: true
+  path: Formula/ioslogs.rb
+  runtime_dependencies:
+    - nate/tools/import-backup
+    - nate/tools/labmon
 build:
-  command:
+  command: 'cd cli && cargo install --locked --path . --root "$PREFIX"'
+  result: succeeded
+  artifact: bin/ioslogs
 smoke:
-  command:
-  expected:
+  command: ioslogs --version && ioslogs --help
+  expected: "version stdout: ioslogs 0.1.0; help contains: ioslogs — umbrella CLI for ioslogs workflows"
+  result: succeeded
 requirements:
-  tag: A real upstream SemVer tag created after the upstream change merges.
-  revision: The full lowercase 40-character commit peeled from that exact tag.
-  source_verification: The confirmed Forgejo source URL plus proof that the tag resolves to the recorded revision.
-  archive_sha256: Required only if the formula uses an archive; calculate it from the exact downloaded bytes.
-  build_command: The exact locked, source-built command proven in a clean checkout of the tagged revision.
-  smoke_proof: A non-destructive command and literal expected result that exercise the installed CLI.
+  tag: Live Forgejo v0.1.0 annotated tag verified.
+  revision: Live peeled tag resolved to the recorded full commit.
+  source_verification: Canonical Forgejo SSH URL and tag resolution verified with git ls-remote.
+  archive_sha256: Not applicable because the formula uses a tag plus commit-pinned git source.
+  build_command: Locked source install succeeded from the isolated tagged source, with the crate under cli/.
+  smoke_proof: The isolated installed binary returned the recorded version and help text.

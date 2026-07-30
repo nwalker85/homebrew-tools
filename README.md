@@ -13,6 +13,9 @@ brew tap nate/tools ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/homebrew-tool
 ```sh
 brew install nate/tools/noise-watch
 brew install nate/tools/reclaim-space
+brew install nate/tools/ioslogs
+brew install nate/tools/labmon
+brew install nate/tools/import-backup
 ```
 
 ## Repository Model
@@ -58,5 +61,8 @@ See:
 | `doom` | Latveria thought-container engine and command deck |
 | `frs-console` | Forgejo runner scheduler operator console |
 | `hc` | Heimdall operator console; local-source debt is grandfathered exactly |
+| `import-backup` | iOS backup ingest orchestrator; operational runs require the upstream bootstrap environment |
+| `ioslogs` | Umbrella CLI for backup and sysdiagnose workflows |
+| `labmon` | Lab health and coding-agent presence dashboard |
 | `noise-watch` | macOS audio/notification diagnostics |
 | `reclaim-space` | Rust/Ratatui disk cleanup cockpit |

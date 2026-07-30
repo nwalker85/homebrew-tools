@@ -554,32 +554,87 @@ class TapValidatorTest < Minitest::Test
     assert_operator bootstrap_index, :<, validation_index if bootstrap_index
   end
 
-  def test_untagged_release_candidates_cannot_be_mistaken_for_formulae
+  def test_tagged_ios_tool_candidates_are_promoted_with_exact_release_evidence
     {
-      "ioslogs" => "nate/ioslogs",
-      "labmon" => "nate/labmon",
-      "import-backup" => "nate/import-backup"
-    }.each do |tool, repository|
+      "ioslogs" => {
+        "repository" => "nate/ioslogs",
+        "revision" => "a03cfdf4fbcab9368703a1042056caafbc0a4f5e",
+        "build" => 'cd cli && cargo install --locked --path . --root "$PREFIX"',
+        "artifact" => "bin/ioslogs",
+        "smoke" => "ioslogs --version && ioslogs --help",
+        "expected" => "version stdout: ioslogs 0.1.0; help contains: ioslogs — umbrella CLI for ioslogs workflows",
+        "runtime_dependencies" => %w[nate/tools/import-backup nate/tools/labmon]
+      },
+      "labmon" => {
+        "repository" => "nate/labmon",
+        "revision" => "7b69d9bdd38b61fecb8c34d834de81f53b902318",
+        "build" => 'cargo install --locked --path . --root "$PREFIX"',
+        "artifact" => "bin/labmon",
+        "smoke" => "labmon --version && labmon --help",
+        "expected" => "version stdout: labmon 0.1.0; help contains: Runestack Pitch Black dashboard",
+        "runtime_dependencies" => []
+      },
+      "import-backup" => {
+        "repository" => "nate/import-backup",
+        "revision" => "f46945a109d7c5560aab5aed9ae6230509efbac3",
+        "build" => 'cargo install --locked --path . --root "$PREFIX"',
+        "artifact" => "bin/import-backup",
+        "smoke" => "import-backup --version && import-backup --help",
+        "expected" => "version stdout: import-backup 0.1.0; help contains: iOS backup ingest with provenance",
+        "runtime_dependencies" => []
+      }
+    }.each do |tool, expected|
       path = File.expand_path("../release-candidates/#{tool}.yml", __dir__)
       assert File.exist?(path), "missing release candidate metadata for #{tool}"
 
       candidate = YAML.safe_load_file(path, permitted_classes: [], aliases: false)
       assert_equal 1, candidate["schema_version"]
       assert_equal tool, candidate["tool"]
-      assert_equal repository, candidate.dig("upstream", "repository")
-      assert_equal [], candidate.dig("evidence", "tags")
-      assert_equal "blocked-no-immutable-tag", candidate.dig("release", "status")
-      assert_nil candidate.dig("release", "tag")
-      assert_nil candidate.dig("release", "revision")
-      assert_nil candidate.dig("release", "source_url")
+      assert_equal expected["repository"], candidate.dig("upstream", "repository")
+      assert_equal "2026-07-30", candidate.dig("evidence", "observed_at")
+      assert_equal "live-forgejo-tag-and-isolated-source-build", candidate.dig("evidence", "source")
+      assert_equal ["v0.1.0"], candidate.dig("evidence", "tags")
+      assert_equal "tagged-and-verified", candidate.dig("release", "status")
+      assert_equal "v0.1.0", candidate.dig("release", "tag")
+      assert_equal expected["revision"], candidate.dig("release", "revision")
+      assert_equal(
+        "ssh://git@hrafngud.taild7ad1f.ts.net:2222/#{expected['repository']}.git",
+        candidate.dig("release", "source_url")
+      )
       assert_nil candidate.dig("release", "archive_sha256")
-      assert_equal false, candidate.dig("formula", "installable")
-      assert_nil candidate.dig("formula", "path")
-      assert_nil candidate.dig("build", "command")
-      assert_nil candidate.dig("smoke", "command")
-      assert_nil candidate.dig("smoke", "expected")
-      refute File.exist?(File.expand_path("../Formula/#{tool}.rb", __dir__))
+      assert_equal true, candidate.dig("formula", "installable")
+      assert_equal "Formula/#{tool}.rb", candidate.dig("formula", "path")
+      assert_equal expected["build"], candidate.dig("build", "command")
+      assert_equal "succeeded", candidate.dig("build", "result")
+      assert_equal expected["artifact"], candidate.dig("build", "artifact")
+      assert_equal expected["smoke"], candidate.dig("smoke", "command")
+      assert_equal expected["expected"], candidate.dig("smoke", "expected")
+      assert_equal "succeeded", candidate.dig("smoke", "result")
+      assert_equal expected["runtime_dependencies"], candidate.dig("formula", "runtime_dependencies")
+      assert File.exist?(File.expand_path("../Formula/#{tool}.rb", __dir__))
     end
+
+    ioslogs_formula = File.read(File.expand_path("../Formula/ioslogs.rb", __dir__))
+    assert_includes ioslogs_formula, 'depends_on "nate/tools/import-backup"'
+    assert_includes ioslogs_formula, 'depends_on "nate/tools/labmon"'
+
+    import_candidate = YAML.safe_load_file(
+      File.expand_path("../release-candidates/import-backup.yml", __dir__),
+      permitted_classes: [],
+      aliases: false
+    )
+    assert_equal(
+      "Packaging-only; version/help do not exercise a real backup import.",
+      import_candidate.dig("operational", "smoke_scope")
+    )
+    assert_includes(
+      import_candidate.dig("operational", "requirements"),
+      "Set IOSLOGS_DIR or pass --ioslogs to a checkout containing tools/ingest/sources.json and Python loaders."
+    )
+    assert_includes(
+      import_candidate.dig("operational", "requirements"),
+      "Use bin/import-backup or equivalent injected ClickHouse, regen-token, and media-venv bootstrap for real imports."
+    )
   end
 
   private
