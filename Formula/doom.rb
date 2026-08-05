@@ -5,8 +5,8 @@ class Doom < Formula
   desc "Latveria thought-container engine and RedZone command deck"
   homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/doomstadt"
   url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/doomstadt.git",
-      tag:      "v0.1.8",
-      revision: "2387011130a6431a0998baa45f22f21dc6ea5de2"
+      tag:      "v0.1.9",
+      revision: "d4629d5060db306f691d648078432d31009ba3b7"
   license :cannot_represent
 
   depends_on "rust" => :build
@@ -35,7 +35,7 @@ class Doom < Formula
   end
 
   test do
-    assert_match "doom 0.1.8", shell_output("#{bin}/doom --version")
+    assert_match "doom 0.1.9", shell_output("#{bin}/doom --version")
 
     ENV["DOOM_HOME"] = testpath/"latveria"
     assert_match "doom hub ready", shell_output("#{bin}/doom hub")
