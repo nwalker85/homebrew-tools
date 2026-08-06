@@ -5,8 +5,8 @@ class Ioslogs < Formula
   desc "Umbrella CLI for ioslogs backup and sysdiagnose workflows"
   homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/ioslogs"
   url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/ioslogs.git",
-      tag:      "v0.1.2",
-      revision: "609df642c8fca87965917f7f4df610aae9a3ed51"
+      tag:      "v0.1.3",
+      revision: "f5e3da5ec045a59776acb5254e0e42adcafe0dbf"
   license :cannot_represent
 
   depends_on "nate/tools/import-backup"
