@@ -3,8 +3,8 @@
 # Homebrew formula for doom.
 class Doom < Formula
   desc "Latveria thought-container engine and RedZone command deck"
-  homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/doomstadt"
-  url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/doomstadt.git",
+  homepage "http://hrafngud.ravenmask.net:3300/nate/doomstadt"
+  url "ssh://git@hrafngud.ravenmask.net:2222/nate/doomstadt.git",
       tag:      "v0.1.19",
       revision: "d3945aad9973ddf86484cf8bc5d05257590872e2"
   license :cannot_represent
@@ -14,7 +14,7 @@ class Doom < Formula
   depends_on "tmux"
 
   resource "ravenhelm-observability" do
-    url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/ravenhelm-observability-py.git",
+    url "ssh://git@hrafngud.ravenmask.net:2222/nate/ravenhelm-observability-py.git",
         tag:      "v0.2.1",
         revision: "dbfcda24a000e70cf06c2747f9a69a7fb0da0264"
   end
