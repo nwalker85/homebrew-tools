@@ -4,7 +4,7 @@
 class ImportBackup < Formula
   desc "iOS backup ingest with provenance"
   homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/import-backup"
-  url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/import-backup.git",
+  url "ssh://git@hrafngud.ravenmask.net:2222/nate/import-backup.git",
       tag:      "v0.1.0",
       revision: "f46945a109d7c5560aab5aed9ae6230509efbac3"
   license :cannot_represent

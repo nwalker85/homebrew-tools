@@ -11,7 +11,7 @@ release:
   status: tagged-and-verified
   tag: v0.1.0
   revision: f46945a109d7c5560aab5aed9ae6230509efbac3
-  source_url: ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/import-backup.git
+  source_url: ssh://git@hrafngud.ravenmask.net:2222/nate/import-backup.git
   archive_sha256:
 formula:
   installable: true

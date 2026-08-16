@@ -6,7 +6,7 @@ class CodexOrchestrate < Formula
 
   desc "Task-file driven Codex worker orchestration CLI"
   homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/codex-orchestrate"
-  url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/codex-orchestrate.git",
+  url "ssh://git@hrafngud.ravenmask.net:2222/nate/codex-orchestrate.git",
       tag:      "v0.3.0",
       revision: "98ceaebbea210e5fdfea69a252ce2f06053ccaa1"
   license :cannot_represent

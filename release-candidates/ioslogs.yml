@@ -11,7 +11,7 @@ release:
   status: tagged-and-verified
   tag: v0.1.0
   revision: a03cfdf4fbcab9368703a1042056caafbc0a4f5e
-  source_url: ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/ioslogs.git
+  source_url: ssh://git@hrafngud.ravenmask.net:2222/nate/ioslogs.git
   archive_sha256:
 formula:
   installable: true

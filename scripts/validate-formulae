@@ -295,7 +295,7 @@ semver_tag = lambda do |tag|
   end
 end
 canonical_forgejo_git = %r{
-  \Assh://git@hrafngud\.taild7ad1f\.ts\.net:2222/
+  \Assh://git@hrafngud\.ravenmask\.net:2222/
   [a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*\.git\z
 }x
 

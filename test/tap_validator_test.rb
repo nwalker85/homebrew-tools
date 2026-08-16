@@ -215,7 +215,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag: "v1.2.3"
         license "MIT"
       end
@@ -232,7 +232,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "latest",
             revision: "#{"a" * 40}"
         license "MIT"
@@ -250,7 +250,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             # tag: "v1.2.3", revision: "#{"a" * 40}"
             tag:      "latest",
             revision: "#{"b" * 40}"
@@ -269,7 +269,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      ENV.fetch("v1.2.3", "latest"),
             revision: "#{"a" * 40}"
         license "MIT"
@@ -287,7 +287,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "v1.2.3-01",
             revision: "#{"a" * 40}"
         license "MIT"
@@ -305,7 +305,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "sample-v1.2.3-0.alpha+build.01",
             revision: "#{"a" * 40}"
         license "MIT"
@@ -322,7 +322,25 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "git@hrafngud.taild7ad1f.ts.net:nate/sample.git",
+        url "git@hrafngud.ravenmask.net:nate/sample.git",
+            tag:      "v1.2.3",
+            revision: "#{"a" * 40}"
+        license "MIT"
+      end
+    RUBY
+
+    stdout, stderr, status = run_validator
+
+    refute status.success?
+    assert_includes stdout + stderr, "git source must use canonical Forgejo SSH syntax"
+  end
+
+  def test_rejects_the_retired_tailnet_hostname_even_with_otherwise_valid_syntax
+    write_formula("sample.rb", <<~RUBY)
+      class Sample < Formula
+        desc "Test formula"
+        homepage "https://example.invalid/sample"
+        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
             tag:      "v1.2.3",
             revision: "#{"a" * 40}"
         license "MIT"
@@ -356,7 +374,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "sample-cli-v1.2.3",
             revision: "#{"a" * 40}"
         license "MIT"
@@ -373,13 +391,13 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "v1.2.3",
             revision: "#{"a" * 40}"
         license "MIT"
 
         resource "nested" do
-          url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/nested.git",
+          url "ssh://git@hrafngud.ravenmask.net:2222/nate/nested.git",
               tag: "v0.4.0"
         end
       end
@@ -396,13 +414,13 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "v1.2.3",
             revision: "#{"a" * 40}"
         license "MIT"
 
         resource "nested" do
-          url('ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/nested.git', branch: 'main')
+          url('ssh://git@hrafngud.ravenmask.net:2222/nate/nested.git', branch: 'main')
         end
       end
     RUBY
@@ -418,7 +436,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "v1.2.3",
             revision: "#{"a" * 40}"
         license "MIT"
@@ -440,13 +458,13 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "v1.2.3",
             revision: "#{"a" * 40}"
         license "MIT"
 
         resource "nested-git" do
-          url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/nested.git",
+          url "ssh://git@hrafngud.ravenmask.net:2222/nate/nested.git",
               tag:      "nested-v0.4.0",
               revision: "#{"b" * 40}"
         end
@@ -468,7 +486,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "v1.2.3",
             revision: "#{"a" * 40}"
         license "MIT"
@@ -499,7 +517,7 @@ class TapValidatorTest < Minitest::Test
       class Sample < Formula
         desc "Test formula"
         homepage "https://example.invalid/sample"
-        url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/sample.git",
+        url "ssh://git@hrafngud.ravenmask.net:2222/nate/sample.git",
             tag:      "v1.2.3",
             revision: "#{"a" * 40}"
         license "MIT"
@@ -598,7 +616,7 @@ class TapValidatorTest < Minitest::Test
       assert_equal "v0.1.0", candidate.dig("release", "tag")
       assert_equal expected["revision"], candidate.dig("release", "revision")
       assert_equal(
-        "ssh://git@hrafngud.taild7ad1f.ts.net:2222/#{expected['repository']}.git",
+        "ssh://git@hrafngud.ravenmask.net:2222/#{expected['repository']}.git",
         candidate.dig("release", "source_url")
       )
       assert_nil candidate.dig("release", "archive_sha256")

@@ -4,7 +4,7 @@
 class Labmon < Formula
   desc "Lab health and coding-agent presence dashboard"
   homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/labmon"
-  url "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/labmon.git",
+  url "ssh://git@hrafngud.ravenmask.net:2222/nate/labmon.git",
       tag:      "v0.1.0",
       revision: "7b69d9bdd38b61fecb8c34d834de81f53b902318"
   license :cannot_represent
