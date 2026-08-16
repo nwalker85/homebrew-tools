@@ -9,9 +9,9 @@ class Ioslogs < Formula
       revision: "f5e3da5ec045a59776acb5254e0e42adcafe0dbf"
   license :cannot_represent
 
+  depends_on "rust" => :build
   depends_on "nate/tools/import-backup"
   depends_on "nate/tools/labmon"
-  depends_on "rust" => :build
 
   def install
     cd "cli" do

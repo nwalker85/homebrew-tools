@@ -3,7 +3,7 @@
 # Homebrew formula for hc.
 class Hc < Formula
   desc "Rust/Ratatui Heimdall operator console"
-  homepage "file:///Users/nate/src/tools/heimdall-trigger"
+  homepage "http://hrafngud.ravenmask.net:3300/nate/heimdall-trigger"
   url "file:///Users/nate/src/tools/heimdall-trigger",
       using:    :git,
       tag:      "v0.1.3",

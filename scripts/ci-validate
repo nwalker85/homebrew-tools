@@ -66,10 +66,17 @@ echo "PASS YAML syntax gate"
 if command -v brew >/dev/null 2>&1; then
   audit_cache="${HOMEBREW_CACHE:-${TMPDIR:-/tmp}/homebrew-tools-audit-cache}"
   mkdir -p "$audit_cache"
+  # Homebrew 6.x disabled `brew audit <path ...>` ("Use `brew audit
+  # [name ...]` instead"); pass fully-qualified tap names derived from each
+  # formula file's basename instead of the file paths themselves.
+  formula_names=()
+  for formula in "${formulae[@]}"; do
+    formula_names+=("nate/tools/$(basename "$formula" .rb)")
+  done
   HOMEBREW_NO_AUTO_UPDATE=1 \
     HOMEBREW_NO_INSTALL_FROM_API=1 \
     HOMEBREW_CACHE="$audit_cache" \
-    brew audit --formula --strict --display-filename "${formulae[@]}"
+    brew audit --formula --strict --display-filename "${formula_names[@]}"
 else
   echo "SKIP brew audit: release-only; brew is unavailable on this runner; run on a trusted macOS release host"
 fi

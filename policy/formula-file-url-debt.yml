@@ -5,7 +5,5 @@ debts:
     owner: nate
     remediation: docs/formula-drift.md#hc-local-source-debt-hc-debt-001
     allowances:
-      - directive: homepage
-        url: file:///Users/nate/src/tools/heimdall-trigger
       - directive: url
         url: file:///Users/nate/src/tools/heimdall-trigger
