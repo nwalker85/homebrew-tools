@@ -245,8 +245,12 @@ class Gna < Formula
     # secrets) -- the repo's own config/gna.yaml is Nate's dev-machine copy,
     # installed here only as a reference/first-run default. Never overwrite
     # a config that's already there -- that would clobber a live host_ref.
+    # The .example file itself IS meant to refresh every install/upgrade
+    # (it's just a reference copy), but Pathname#write refuses to overwrite
+    # an existing file (Homebrew's write_mkpath_extension) -- unlink first.
     (etc/"gna").mkpath
     example = etc/"gna/gna.yaml.example"
+    example.unlink if example.exist?
     example.write (buildpath/"config/gna.yaml").read
     target = etc/"gna/gna.yaml"
     target.write(example.read) unless target.exist?
