@@ -19,6 +19,7 @@ class Yager < Formula
     EOS
 
     ENV["CARGO_NET_GIT_FETCH_WITH_CLI"] = "true"
+    ENV["SSH_AUTH_SOCK"] = "/Users/nate/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
     ENV["GIT_SSH_COMMAND"] = "ssh -F /dev/null -o UserKnownHostsFile=#{forgejo_known_hosts} -o StrictHostKeyChecking=yes"
 
     system "cargo", "install", "--locked", "--path", ".", "--root", prefix
