@@ -1,0 +1,40 @@
+schema_version: 1
+tool: yager
+upstream:
+  repository: nate/yager
+evidence:
+  observed_at: "2026-08-28"
+  source: live-forgejo-tag-and-isolated-source-build
+  tags:
+    - v0.1.0
+release:
+  status: tagged-and-verified
+  tag: v0.1.0
+  revision: ad975735ebecc1af9d2c97d0aeb1ccb9a6b0acd0
+  source_url: ssh://git@hrafngud.ravenmask.net:2222/nate/yager.git
+  archive_sha256:
+formula:
+  installable: true
+  path: Formula/yager.rb
+  runtime_dependencies:
+    - ripgrep
+build:
+  command: 'cargo install --locked --path . --root "$PREFIX"'
+  result: succeeded
+  artifact: bin/yager
+smoke:
+  command: yager --version && yager --help
+  expected: "version stdout: yager 0.1.0; help contains: Terminal agent harness"
+  result: succeeded
+operational:
+  smoke_scope: Packaging-only; version/help do not start an interactive Fenrir-backed session.
+  requirements:
+    - Configure the local Yager TOML and identity plane for a real interactive run.
+    - Fenrir/Bifrost availability is required for full agent-harness operation.
+requirements:
+  tag: Live Forgejo v0.1.0 annotated tag verified.
+  revision: Live tag revision resolved to the recorded full commit.
+  source_verification: Canonical Forgejo SSH URL and tag resolution verified with git ls-remote.
+  archive_sha256: Not applicable because the formula uses a tag plus commit-pinned git source.
+  build_command: Locked source install succeeded from the isolated tagged source.
+  smoke_proof: The isolated installed binary returned the recorded version and help text without starting an interactive session.
