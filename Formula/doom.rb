@@ -5,8 +5,8 @@ class Doom < Formula
   desc "Latveria thought-container engine and RedZone command deck"
   homepage "http://hrafngud.ravenmask.net:3300/nate/doomstadt"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/doomstadt.git",
-      tag:      "v0.1.29",
-      revision: "ce0745978f6458435baface074340fe3a6d05d55"
+      tag:      "v0.1.30",
+      revision: "56a53b3ba744634da171e238f2eabce733b8b032"
   license :cannot_represent
 
   depends_on "rust" => :build
