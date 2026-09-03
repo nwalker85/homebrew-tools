@@ -11,7 +11,7 @@ class Yager < Formula
 
   depends_on "rust" => :build
   depends_on "ripgrep"
-  depends_on "leaf"
+  depends_on "nate/tools/leaf"
 
   resource "ravenhelm-observability" do
     url "ssh://git@hrafngud.ravenmask.net:2222/nate/ravenhelm-observability-rs.git",
