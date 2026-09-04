@@ -5,8 +5,8 @@ class Yager < Formula
   desc "Rust/Ratatui terminal agent harness for chatting with local lab models"
   homepage "http://hrafngud.ravenmask.net:3300/nate/yager"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/yager.git",
-      tag:      "v0.1.5",
-      revision: "6dca04531e7d8e3bdf8ebf276d3b3b9214a60a6c"
+      tag:      "v0.1.6",
+      revision: "23e6b130b0ff7493fe25febf0be8bbd31a1ea5d9"
   license :cannot_represent
 
   depends_on "rust" => :build
@@ -29,7 +29,7 @@ class Yager < Formula
 
   test do
     assert_match "Terminal agent harness", shell_output("#{bin}/yager --help")
-    assert_match "yager 0.1.5", shell_output("#{bin}/yager --version")
+    assert_match "yager 0.1.6", shell_output("#{bin}/yager --version")
     assert_match "--task-id", shell_output("#{bin}/yager run --help")
   end
 end
