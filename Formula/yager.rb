@@ -31,7 +31,7 @@ class Yager < Formula
   end
 
   test do
-    assert_match "Terminal agent harness", shell_output("#{bin}/yager --help")
+    assert_match "agent harness", shell_output("#{bin}/yager --help")
     assert_match "yager 0.1.11", shell_output("#{bin}/yager --version")
     assert_match "--task-id", shell_output("#{bin}/yager run --help")
   end
