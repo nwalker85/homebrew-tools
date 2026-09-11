@@ -5,7 +5,7 @@ class CodexOrchestrate < Formula
   include Language::Python::Virtualenv
 
   desc "Task-file driven Codex worker orchestration CLI"
-  homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/codex-orchestrate"
+  homepage "http://hrafngud.ravenmask.net:3300/nate/codex-orchestrate"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/codex-orchestrate.git",
       tag:      "v0.4.0",
       revision: "952cd040a883b9f47514259c9af1a5916df56abf"

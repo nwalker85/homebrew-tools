@@ -5,7 +5,7 @@ class Gna < Formula
   include Language::Python::Virtualenv
 
   desc "Ravenhelm per-host agent: Bifrost dispatches tool calls here over JetStream"
-  homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/gna"
+  homepage "http://hrafngud.ravenmask.net:3300/nate/gna"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/gna.git",
       tag:      "v0.1.0",
       revision: "a3621f2119f3b65233feb6ab5833e8978c3e3994"
