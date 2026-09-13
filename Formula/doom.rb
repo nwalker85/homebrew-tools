@@ -6,7 +6,7 @@ class Doom < Formula
   homepage "http://hrafngud.ravenmask.net:3300/nate/doomstadt"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/doomstadt.git",
       tag:      "v0.1.32",
-      revision: "4e7e0a207f4b858a4d2e60e6b779fc5da45871ac"
+      revision: "57c0fbcfaa3f05bef3bef40cc881609867d49f94"
   license :cannot_represent
 
   depends_on "rust" => :build
