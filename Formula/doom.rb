@@ -5,13 +5,25 @@ class Doom < Formula
   desc "Latveria thought-container engine and RedZone command deck"
   homepage "http://hrafngud.ravenmask.net:3300/nate/doomstadt"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/doomstadt.git",
-      tag:      "v0.1.33",
-      revision: "6afe8f7183b92b1929ceba958b4df52ef07ef3e3"
+      tag:      "v0.1.34",
+      revision: "15395a3a6ed45f7dee2ff26aca40ec48f9402509"
   license :cannot_represent
 
   depends_on "rust" => :build
   depends_on "python@3.12"
   depends_on "tmux"
+
+  # 0.1.34 (#123, doomwire hub-leaf) made `nkeys>=0.2.0` a hard pyproject.toml
+  # dependency for nkey-seed auth against the Norns hub. NOT bundled here:
+  # nkeys pulls in pynacl, a C extension (libsodium bindings) this formula's
+  # hand-rolled `cp_r`-of-pure-python install step cannot vendor the way it
+  # does nats-py/ravenhelm-observability. doom.__main__ never imports
+  # nats/nkeys at module load (engine/src/doom/wire.py imports nkeys lazily,
+  # only inside the seed-auth path), so every non-`doom wire` command still
+  # works — this is a real, pre-existing gap (predates this release, not
+  # introduced by it) that only breaks `doom wire status/ping/send` with
+  # nkey auth. Needs `Language::Python::Virtualenv`-style packaging (or a
+  # `depends_on "libsodium"` + proper wheel install) as its own follow-up.
 
   resource "nats-py" do
     url "https://files.pythonhosted.org/packages/02/f0/fc5e93f2b0dd14a202590ad9d30eda1955ea872039b5204357348d0f4b1e/nats_py-2.15.0.tar.gz"
