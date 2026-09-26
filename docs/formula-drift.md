@@ -43,3 +43,13 @@ source has a real immutable tag:
 
 PR #10 changes the version but retains both local URLs, so it is not the
 remediation for `HC-DEBT-001`.
+
+**Remediated 2026-09-25 (RAV-1985, project P-RAV-112).** `Formula/hc.rb` `url` now
+points at `ssh://git@hrafngud.ravenmask.net:2222/nate/heimdall-trigger.git` with the
+same pin as before (`tag: v0.1.3`, `revision: c4844e5e…`); the forge resolves
+`refs/tags/v0.1.3^{}` to that exact commit. The `homepage` was already the forge
+URL. The debt-manifest entry is removed in the same change (`debts: []`). Step 5,
+the release-host gate (`brew audit --strict nate/tools/hc`, source build, formula
+test), runs after the tap updates on a trusted macOS host; `brew audit` refuses
+file paths, so it cannot run against a PR worktree. Root cause class: a
+persisted checkout path, see `custody refs`.
