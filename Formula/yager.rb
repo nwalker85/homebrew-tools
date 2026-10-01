@@ -5,8 +5,8 @@ class Yager < Formula
   desc "Rust/Ratatui terminal agent harness for chatting with local lab models"
   homepage "http://hrafngud.ravenmask.net:3300/nate/yager"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/yager.git",
-      tag:      "v0.1.19",
-      revision: "1b9a28184136298ccea511db254a451eee53ecbf"
+      tag:      "v0.1.24",
+      revision: "0a352613beb2170a9c0006d7525ace626df096c6"
   license :cannot_represent
 
   depends_on "rust" => :build
