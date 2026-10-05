@@ -11,7 +11,26 @@ class ImportBackup < Formula
 
   depends_on "rust" => :build
 
+  # Cargo's own SSH fetch of this private git dependency fails inside the Homebrew
+  # sandbox (no known_hosts for the tailnet host). Vendor the published v0.1.0 tag
+  # and build against the local path, as yager.rb does. Cargo.lock pins ccecdd97
+  # (v0.1.0 minus the no-stderr-mirror fix); the dependency tree is identical, so
+  # dropping that lock entry's git source keeps `cargo install --locked` locked.
+  resource "ravenhelm-observability" do
+    url "ssh://git@hrafngud.ravenmask.net:2222/nate/ravenhelm-observability-rs.git",
+        tag:      "v0.1.0",
+        revision: "7e0e0c9348b28cb745cfee572faba610f5a51054"
+  end
+
   def install
+    resource("ravenhelm-observability").stage buildpath/"vendor/ravenhelm-observability"
+    git_source = "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/ravenhelm-observability-rs.git"
+    inreplace "Cargo.toml",
+              "ravenhelm-observability = { git = \"#{git_source}\", branch = \"main\" }",
+              "ravenhelm-observability = { path = \"vendor/ravenhelm-observability\" }"
+    inreplace "Cargo.lock",
+              "source = \"git+#{git_source}?branch=main#ccecdd97873817dbb2eb3921f7a089fe1e861884\"\n",
+              ""
     system "cargo", "install", "--locked", "--path", ".", "--root", prefix
   end
 
