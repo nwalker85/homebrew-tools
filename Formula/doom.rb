@@ -42,6 +42,7 @@ class Doom < Formula
 
     site_packages.mkpath
     cp_r "engine/src/doom", site_packages
+    inreplace site_packages/"doom/__init__.py", /^__version__ = .*/, "__version__ = \"#{version}\""
 
     resource("ravenhelm-observability").stage do
       cp_r "src/ravenhelm_observability", site_packages
