@@ -19,8 +19,10 @@ class Rhleaf < Formula
 
   def install
     resource("ravenhelm-observability").stage buildpath/"vendor/ravenhelm-observability"
+    dep = 'ravenhelm-observability = { git = "ssh://git@hrafngud.taild7ad1f.ts.net:2222/' \
+          'nate/ravenhelm-observability-rs.git", tag = "v0.1.0" }'
     inreplace "Cargo.toml",
-              'ravenhelm-observability = { git = "ssh://git@hrafngud.taild7ad1f.ts.net:2222/nate/ravenhelm-observability-rs.git", tag = "v0.1.0" }',
+              dep,
               'ravenhelm-observability = { path = "vendor/ravenhelm-observability" }'
     system "cargo", "install", "--locked", "--path", ".", "--root", prefix
   end
