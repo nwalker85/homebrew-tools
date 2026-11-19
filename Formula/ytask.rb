@@ -17,18 +17,34 @@ class Ytask < Formula
         revision: "7e0e0c9348b28cb745cfee572faba610f5a51054"
   end
 
+  resource "ratatoskr" do
+    url "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git",
+        tag:      "v0.1.0",
+        revision: "c62fe1be2085135058a5ed523f9b14125ba83f10"
+  end
+
   def install
     resource("ravenhelm-observability").stage buildpath/"vendor/ravenhelm-observability"
+    ratatoskr_dir = Pathname.new(Dir.mktmpdir("ratatoskr"))
+    resource("ratatoskr").stage ratatoskr_dir
+
     dependency = "ravenhelm-observability = { " \
                  "git = \"ssh://git@hrafngud.taild7ad1f.ts.net:2222/" \
                  "nate/ravenhelm-observability-rs.git\", tag = \"v0.1.0\" }"
     local_dependency = "ravenhelm-observability = { " \
                        "path = \"vendor/ravenhelm-observability\" }"
     inreplace "Cargo.toml", dependency, local_dependency
+
+    Dir.glob("crates/*/Cargo.toml").each do |cargo_file|
+      inreplace(cargo_file, "../../../../ratatoskrd/crates/", "#{ratatoskr_dir}/crates/", audit_result: false)
+    end
+
     system "cargo", "install", "--locked", "--bin", "ytask", "--path", "crates/yggdrasil-task", "--root", prefix
+  ensure
+    rm_r(ratatoskr_dir) if ratatoskr_dir&.exist?
   end
 
   test do
-    assert_match "Sovereign Task Graph Engine", shell_output("#{bin}/ytask --help")
+    assert_match "Sovereign RLOM Task & Work Graph Operating System", shell_output("#{bin}/ytask --help")
   end
 end
