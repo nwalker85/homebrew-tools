@@ -13,8 +13,8 @@ class Runestack < Formula
 
   resource "ratatoskr" do
     url "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git",
-        tag:      "v0.1.0",
-        revision: "c62fe1be2085135058a5ed523f9b14125ba83f10"
+        tag:      "v0.1.1",
+        revision: "071d9471ae4c38f25ef7c7bb591fc7885a4893da"
   end
 
   resource "ravenhelm-observability" do
