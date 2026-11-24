@@ -5,8 +5,8 @@ class Doom < Formula
   desc "Latveria thought-container engine and RedZone command deck"
   homepage "http://hrafngud.ravenmask.net:3300/nate/doomstadt"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/doomstadt.git",
-      tag:      "v0.1.40",
-      revision: "67180b25aac110c13ef628f9275ecdb57bfbf82a"
+      tag:      "v0.1.41",
+      revision: "20c82d1e7781b1c0fd067fd75d8f7dbff175f97a"
   license :cannot_represent
 
   depends_on "rust" => :build
@@ -71,6 +71,15 @@ class Doom < Formula
 
     cd "engine" do
       system "cargo", "install", "--locked", "--path", "crates/doom-tui", "--root", prefix
+
+      # doom-core — the Rust read layer — landed after the 0.1.40 tag, so it is
+      # not in every release this formula could pin. Gate on the source tree
+      # instead of on a version number: the crate's presence is the actual
+      # precondition for the build, and it means bumping `url` to the next tag
+      # is enough to switch the binary on, with nothing else to remember.
+      if File.exist?("crates/doom-core/Cargo.toml")
+        system "cargo", "install", "--locked", "--path", "crates/doom-core", "--root", prefix
+      end
     end
   end
 
@@ -81,6 +90,11 @@ class Doom < Formula
     ENV["DOOM_HOME"] = testpath/"latveria"
     assert_match "doom hub ready", shell_output("#{bin}/doom hub")
     assert_match '"mode": "status"', shell_output("#{bin}/doom hub --status --json")
+    if (bin/"doom-core").exist?
+      assert_match "doom-core ps", shell_output("#{bin}/doom-core --help")
+      assert_match "--blocked-on", shell_output("#{bin}/doom-core --help")
+    end
+
     assert_match(/doom wire|DOOMSTADT — WIRE/, shell_output("#{bin}/doom ui --wire --once"))
     assert_match(/redzone director|DOOMSTADT — REDZONE/, shell_output("#{bin}/doom ui --redzone --once"))
   end
