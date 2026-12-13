@@ -4,8 +4,7 @@
 class Hc < Formula
   desc "Rust/Ratatui Heimdall operator console"
   homepage "http://hrafngud.ravenmask.net:3300/nate/heimdall-trigger"
-  url "file:///Users/nate/src/tools/heimdall-trigger",
-      using:    :git,
+  url "ssh://git@hrafngud.ravenmask.net:2222/nate/heimdall-trigger.git",
       tag:      "v0.1.3",
       revision: "c4844e5e03194f2c638d082051e99605b19280e8"
   license :cannot_represent

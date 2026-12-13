@@ -1,0 +1,62 @@
+schema_version: 1
+tool: runestack
+upstream:
+  repository: nate/runestack
+evidence:
+  observed_at: "2026-11-23"
+  source: live-forgejo-annotated-tag-and-isolated-source-build
+  tags:
+    - v0.2.2
+release:
+  status: tagged-and-verified
+  tag: v0.2.2
+  revision: be2b4ef422c164a594225e6e586a663bbaf28e94
+  source_url: ssh://git@hrafngud.ravenmask.net:2222/nate/runestack.git
+  archive_sha256:
+formula:
+  installable: true
+  path: Formula/runestack.rb
+  runtime_dependencies: []
+  vendor:
+    - name: ratatoskr
+      tag: v0.1.1
+      revision: 071d9471ae4c38f25ef7c7bb591fc7885a4893da
+      reason: >-
+        Six crates depend on a sibling ~/ratatoskrd checkout by relative path.
+        Staged beside buildpath (not inside it) because ratatoskr's crates
+        inherit [workspace.package] and cargo resolves that against the outer
+        workspace root when nested.
+    - name: ravenhelm-observability
+      tag: v0.1.0
+      revision: 7e0e0c9348b28cb745cfee572faba610f5a51054
+build:
+  command: >-
+    cargo install --locked --path . --root "$PREFIX" &&
+    cargo install --locked --path crates/yggdrasil-flow --root "$PREFIX"
+  result: succeeded
+  artifact: bin/runestack, bin/yflow
+smoke:
+  command: >-
+    runestack --version && runestack --help &&
+    yflow --version && yflow --help &&
+    yflow init smoke_flow --template webhook && yflow check smoke_flow.yaml
+  expected: >-
+    runestack help contains "Sovereign AI Runtime Daemon"; yflow help contains
+    "Execute a workflow"; init writes smoke_flow.yaml; check reports "Is Sound: true".
+  result: succeeded
+operational:
+  smoke_scope: Packaging-only; neither binary is started as a daemon.
+  requirements:
+    - yflow is stateless; flows are scaffolded with `yflow init` and verified with `yflow check`.
+    - Run `yflow serve --port 8787 --dir <flows>` for the webhook daemon; YFLOW_STEP_TIMEOUT_MS sets its per-stage deadline.
+    - Run `runestack serve --port 8080` to start the HTTP + axiom-zero/v1 Iroh mesh daemon.
+  version_note: >-
+    The v0.2.2 release name is the tag; crate versions still report runestack 0.1.0
+    and yflow 1.0.0. The formula test asserts a version pattern, not a literal.
+requirements:
+  tag: Live Forgejo v0.2.2 annotated tag verified (peels to the recorded commit).
+  revision: Live tag revision resolved to the recorded full commit.
+  source_verification: Canonical Forgejo SSH URL and tag resolution verified with git ls-remote.
+  archive_sha256: Not applicable because the formula uses tag plus commit-pinned git sources.
+  build_command: Locked source install succeeded for both packages.
+  smoke_proof: Both installed binaries returned the recorded help/version output; yflow scaffolded and verified a template without starting a daemon listener.

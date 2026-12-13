@@ -585,11 +585,18 @@ class TapValidatorTest < Minitest::Test
       },
       "labmon" => {
         "repository" => "nate/labmon",
-        "revision" => "7b69d9bdd38b61fecb8c34d834de81f53b902318",
+        # RAV-2060: bumped past the shared 2026-07-30/v0.1.0 baseline below —
+        # v0.1.1 packages the Mjolnir Ansible tree into share/labmon/ansible
+        # and fixes runtime path resolution. Live-verified 2026-09-27:
+        # `git ls-remote ssh://git@hrafngud.ravenmask.net:2222/nate/labmon.git
+        # 'refs/tags/v0.1.1^{}'` peels to this revision.
+        "observed_at" => "2026-09-27",
+        "tag" => "v0.1.1",
+        "revision" => "cfbe2b130fd71ee20d20dfee5ad5ec0ef9c11a40",
         "build" => 'cargo install --locked --path . --root "$PREFIX"',
         "artifact" => "bin/labmon",
         "smoke" => "labmon --version && labmon --help",
-        "expected" => "version stdout: labmon 0.1.0; help contains: Runestack Pitch Black dashboard",
+        "expected" => "version stdout: labmon 0.1.1; help contains: Runestack Pitch Black dashboard",
         "runtime_dependencies" => []
       },
       "import-backup" => {
@@ -606,14 +613,16 @@ class TapValidatorTest < Minitest::Test
       assert File.exist?(path), "missing release candidate metadata for #{tool}"
 
       candidate = YAML.safe_load_file(path, permitted_classes: [], aliases: false)
+      expected_tag = expected["tag"] || "v0.1.0"
+      expected_observed_at = expected["observed_at"] || "2026-07-30"
       assert_equal 1, candidate["schema_version"]
       assert_equal tool, candidate["tool"]
       assert_equal expected["repository"], candidate.dig("upstream", "repository")
-      assert_equal "2026-07-30", candidate.dig("evidence", "observed_at")
+      assert_equal expected_observed_at, candidate.dig("evidence", "observed_at")
       assert_equal "live-forgejo-tag-and-isolated-source-build", candidate.dig("evidence", "source")
-      assert_equal ["v0.1.0"], candidate.dig("evidence", "tags")
+      assert_equal [expected_tag], candidate.dig("evidence", "tags")
       assert_equal "tagged-and-verified", candidate.dig("release", "status")
-      assert_equal "v0.1.0", candidate.dig("release", "tag")
+      assert_equal expected_tag, candidate.dig("release", "tag")
       assert_equal expected["revision"], candidate.dig("release", "revision")
       assert_equal(
         "ssh://git@hrafngud.ravenmask.net:2222/#{expected['repository']}.git",

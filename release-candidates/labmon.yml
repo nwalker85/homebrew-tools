@@ -3,16 +3,21 @@ tool: labmon
 upstream:
   repository: nate/labmon
 evidence:
-  observed_at: "2026-07-30"
+  observed_at: "2026-09-27"
   source: live-forgejo-tag-and-isolated-source-build
   tags:
-    - v0.1.0
+    - v0.1.1
 release:
   status: tagged-and-verified
-  tag: v0.1.0
-  revision: 7b69d9bdd38b61fecb8c34d834de81f53b902318
+  tag: v0.1.1
+  revision: cfbe2b130fd71ee20d20dfee5ad5ec0ef9c11a40
   source_url: ssh://git@hrafngud.ravenmask.net:2222/nate/labmon.git
   archive_sha256:
+  superseded:
+    status: tagged-and-verified
+    tag: v0.1.0
+    revision: 7b69d9bdd38b61fecb8c34d834de81f53b902318
+    observed_at: "2026-07-30"
 formula:
   installable: true
   path: Formula/labmon.rb
@@ -23,12 +28,25 @@ build:
   artifact: bin/labmon
 smoke:
   command: labmon --version && labmon --help
-  expected: "version stdout: labmon 0.1.0; help contains: Runestack Pitch Black dashboard"
+  expected: "version stdout: labmon 0.1.1; help contains: Runestack Pitch Black dashboard"
   result: succeeded
 requirements:
-  tag: Live Forgejo v0.1.0 annotated tag verified.
-  revision: Live peeled tag resolved to the recorded full commit.
-  source_verification: Canonical Forgejo SSH URL and tag resolution verified with git ls-remote.
-  archive_sha256: Not applicable because the formula uses a tag plus commit-pinned git source.
-  build_command: Locked source install succeeded from the isolated tagged source.
-  smoke_proof: The isolated installed binary returned the recorded version and help text.
+  tag: >-
+    Live Forgejo v0.1.1 annotated/signed tag verified: `git ls-remote
+    ssh://git@hrafngud.ravenmask.net:2222/nate/labmon.git
+    'refs/tags/v0.1.1^{}'` peels to cfbe2b130fd71ee20d20dfee5ad5ec0ef9c11a40,
+    the nate/labmon#21 (RAV-2060) squash-merge commit on `main`.
+  revision: >-
+    Live peeled tag resolved to the recorded full commit; that commit's
+    Cargo.toml reads version = "0.1.1".
+  source_verification: >-
+    Canonical Forgejo SSH URL and tag resolution verified with git
+    ls-remote against the exact source_url this formula uses.
+  archive_sha256: Not applicable; the formula uses a tag plus commit-pinned git source.
+  build_command: >-
+    See build/smoke below for what was actually run this pass, and the PR
+    description for whether a real `brew install --build-from-source` from
+    this branch was possible without a merge.
+  smoke_proof: >-
+    See build/smoke below and the PR description for the actual command
+    output recorded this pass.

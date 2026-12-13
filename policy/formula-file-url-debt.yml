@@ -1,9 +1,2 @@
 version: 1
-debts:
-  - path: Formula/hc.rb
-    reason: The committed hc formula predates the Forgejo-only source policy and still points at a local checkout.
-    owner: nate
-    remediation: docs/formula-drift.md#hc-local-source-debt-hc-debt-001
-    allowances:
-      - directive: url
-        url: file:///Users/nate/src/tools/heimdall-trigger
+debts: []

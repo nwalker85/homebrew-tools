@@ -5,10 +5,10 @@ class CodexOrchestrate < Formula
   include Language::Python::Virtualenv
 
   desc "Task-file driven Codex worker orchestration CLI"
-  homepage "http://hrafngud.taild7ad1f.ts.net:3300/nate/codex-orchestrate"
+  homepage "http://hrafngud.ravenmask.net:3300/nate/codex-orchestrate"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/codex-orchestrate.git",
-      tag:      "v0.3.0",
-      revision: "98ceaebbea210e5fdfea69a252ce2f06053ccaa1"
+      tag:      "v0.4.0",
+      revision: "952cd040a883b9f47514259c9af1a5916df56abf"
   license :cannot_represent
 
   depends_on "libyaml"
@@ -98,6 +98,12 @@ class CodexOrchestrate < Formula
     end
   end
 
+  resource "ravenhelm-observability" do
+    url "ssh://git@hrafngud.ravenmask.net:2222/nate/ravenhelm-observability-py.git",
+        tag:      "v0.2.1",
+        revision: "dbfcda24a000e70cf06c2747f9a69a7fb0da0264"
+  end
+
   resource "annotated-types" do
     url "https://files.pythonhosted.org/packages/78/b6/6307fbef88d9b5ee7421e68d78a9f162e0da4900bc5f5793f6d3d0e34fb8/" \
         "annotated_types-0.7.0-py3-none-any.whl"
@@ -130,12 +136,13 @@ class CodexOrchestrate < Formula
 
   def install
     venv = virtualenv_create(libexec, "python3.12")
-    wheel_resources, source_resources = resources.partition { |resource| resource.url.end_with?(".whl") }
-    venv.pip_install source_resources
-    wheel_resources.each do |resource|
+    resources.select { |resource| resource.url.end_with?(".whl") }.each do |resource|
       resource.stage do
         venv.pip_install Pathname.pwd/resource.downloader.basename
       end
+    end
+    resource("ravenhelm-observability").stage do
+      venv.site_packages.install "src/ravenhelm_observability"
     end
     venv.site_packages.install "src/codex_orchestrate"
     entrypoint = "from codex_orchestrate.cli import main; raise SystemExit(main())"
@@ -145,7 +152,7 @@ class CodexOrchestrate < Formula
   end
 
   test do
-    assert_match "codex-orchestrate 0.3.0", shell_output("#{bin}/codex-orchestrate --version")
+    assert_match "codex-orchestrate 0.4.0", shell_output("#{bin}/codex-orchestrate --version")
 
     (testpath/"workflow.yaml").write <<~YAML
       name: brew-smoke
