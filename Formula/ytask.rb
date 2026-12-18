@@ -5,8 +5,8 @@ class Ytask < Formula
   desc "Sovereign task graph CLI and interactive Kanban flight deck"
   homepage "http://hrafngud.ravenmask.net:3300/nate/runestack"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/runestack.git",
-      tag:      "v0.2.6",
-      revision: "81f3ce115913fb843312d29f82da38a57b198378"
+      tag:      "v0.2.7",
+      revision: "58fae7aa0a6a8a9e547b52e5f93ce19d065e8ac0"
   license :cannot_represent
 
   depends_on "rust" => :build
