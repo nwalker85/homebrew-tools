@@ -41,7 +41,7 @@ class Ytask < Formula
       inreplace(cargo_file, 'ratatoskr-transport-iroh = { git = "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git", branch = "main" }', "ratatoskr-transport-iroh = { path = \"#{ratatoskr_dir}/crates/ratatoskr-transport-iroh\" }", audit_result: false)
       inreplace(cargo_file, 'ratatoskr = { git = "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git", branch = "main" }', "ratatoskr = { path = \"#{ratatoskr_dir}/crates/ratatoskr\" }", audit_result: false)
       inreplace(cargo_file, 'ratatoskr-transport-shm = { git = "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git", branch = "main" }', "ratatoskr-transport-shm = { path = \"#{ratatoskr_dir}/crates/ratatoskr-transport-shm\" }", audit_result: false)
-      inreplace(cargo_file, dependency, local_dependency, audit_result: false)
+      inreplace(cargo_file, dependency, "ravenhelm-observability = { path = \"../../vendor/ravenhelm-observability\" }", audit_result: false)
     end
 
     system "cargo", "install", "--locked", "--bin", "ytask", "--path", "crates/yggdrasil-task", "--root", prefix
