@@ -37,17 +37,11 @@ class Ytask < Formula
 
     Dir.glob("crates/*/Cargo.toml").each do |cargo_file|
       inreplace(cargo_file, "../../../../ratatoskrd/crates/", "#{ratatoskr_dir}/crates/", audit_result: false)
-    end
-
-    # Add SSH host key for hrafngud.ravenmask.net:2222 so cargo can fetch git deps
-    ssh_dir = Pathname.new(ENV["HOME"]).join(".ssh")
-    ssh_dir.mkpath
-    known_hosts = ssh_dir.join("known_hosts")
-    existing = known_hosts.exist? ? File.read(known_hosts) : ""
-    key = `ssh-keyscan -p 2222 hrafngud.ravenmask.net 2>/dev/null`.strip
-    unless key.empty?
-      host_key = key.sub(/^(\S+)\s/, '[\\1]:2222 ')
-      File.write(known_hosts, "#{existing}#{host_key}\n") unless existing.include?(host_key)
+      inreplace(cargo_file, 'ratatoskr-core = { git = "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git", branch = "main" }', "ratatoskr-core = { path = \"#{ratatoskr_dir}/crates/ratatoskr-core\" }", audit_result: false)
+      inreplace(cargo_file, 'ratatoskr-transport-iroh = { git = "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git", branch = "main" }', "ratatoskr-transport-iroh = { path = \"#{ratatoskr_dir}/crates/ratatoskr-transport-iroh\" }", audit_result: false)
+      inreplace(cargo_file, 'ratatoskr = { git = "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git", branch = "main" }', "ratatoskr = { path = \"#{ratatoskr_dir}/crates/ratatoskr\" }", audit_result: false)
+      inreplace(cargo_file, 'ratatoskr-transport-shm = { git = "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git", branch = "main" }', "ratatoskr-transport-shm = { path = \"#{ratatoskr_dir}/crates/ratatoskr-transport-shm\" }", audit_result: false)
+      inreplace(cargo_file, dependency, local_dependency, audit_result: false)
     end
 
     system "cargo", "install", "--locked", "--bin", "ytask", "--path", "crates/yggdrasil-task", "--root", prefix
