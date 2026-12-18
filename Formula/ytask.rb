@@ -20,7 +20,7 @@ class Ytask < Formula
   resource "ratatoskr" do
     url "ssh://git@hrafngud.ravenmask.net:2222/nate/ratatoskr.git",
         tag:      "v0.1.1",
-        revision: "5392257501653365fe255359fe8b8181f5b3132f"
+        revision: "a214ee86bceebe9d1ad63ddb7ae56df66b87ba64"
   end
 
   def install
