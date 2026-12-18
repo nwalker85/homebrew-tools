@@ -43,6 +43,7 @@ class Ytask < Formula
     ssh_dir = Pathname.new(ENV["HOME"]).join(".ssh")
     ssh_dir.mkpath
     known_hosts = ssh_dir.join("known_hosts")
+    known_hosts.touch unless known_hosts.exist?
     key = `ssh-keyscan -p 2222 hrafngud.ravenmask.net 2>/dev/null`.strip
     unless key.empty?
       host_key = key.sub(/^(\S+)\s/, '[\\1]:2222 ')
