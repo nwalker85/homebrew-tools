@@ -39,6 +39,16 @@ class Ytask < Formula
       inreplace(cargo_file, "../../../../ratatoskrd/crates/", "#{ratatoskr_dir}/crates/", audit_result: false)
     end
 
+    # Add SSH host key for hrafngud.ravenmask.net:2222 so cargo can fetch git deps
+    ssh_dir = Pathname.new(ENV["HOME"]).join(".ssh")
+    ssh_dir.mkpath
+    known_hosts = ssh_dir.join("known_hosts")
+    key = `ssh-keyscan -p 2222 hrafngud.ravenmask.net 2>/dev/null`.strip
+    unless key.empty?
+      host_key = key.sub(/^(\S+)\s/, '[\\1]:2222 ')
+      known_hosts.write("#{host_key}\n") unless File.read(known_hosts).include?(host_key)
+    end
+
     system "cargo", "install", "--locked", "--bin", "ytask", "--path", "crates/yggdrasil-task", "--root", prefix
   ensure
     rm_r(ratatoskr_dir) if ratatoskr_dir&.exist?
