@@ -19,8 +19,8 @@ formula:
   runtime_dependencies:
     - ripgrep
 build:
-  command: 'cargo install --locked --path . --root "$PREFIX"'
-  result: succeeded
+  command: 'cargo install --path . --root "$PREFIX"'
+  result: pending
   artifact: bin/yager
 smoke:
   command: yager --version && yager --help

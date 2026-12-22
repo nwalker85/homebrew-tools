@@ -21,11 +21,13 @@ class Yager < Formula
 
   def install
     resource("ravenhelm-observability").stage buildpath/"vendor/ravenhelm-observability"
-    # Cargo.toml at v0.1.34+ uses a local path dependency
-    dependency = 'ravenhelm-observability = { path = "../../ravenhelm-observability-rs/main" }'
-    local_dependency = 'ravenhelm-observability = { path = "vendor/ravenhelm-observability" }'
-    inreplace "Cargo.toml", dependency, local_dependency
-    system "cargo", "install", "--locked", "--path", ".", "--root", prefix
+    # Cargo.toml at v0.1.34+ declares ravenhelm-observability as a private git
+    # dependency (http://172.17.0.1:3300/...), which is unreachable from the
+    # Homebrew build environment. Point it at the vendored copy instead.
+    inreplace "Cargo.toml",
+      'ravenhelm-observability = { git = "http://172.17.0.1:3300/nate/ravenhelm-observability-rs.git", branch = "main" }',
+      'ravenhelm-observability = { path = "vendor/ravenhelm-observability" }'
+    system "cargo", "install", "--path", ".", "--root", prefix
   end
 
   test do
