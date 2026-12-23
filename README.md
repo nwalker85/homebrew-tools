@@ -18,9 +18,26 @@ brew install nate/tools/labmon
 brew install nate/tools/import-backup
 ```
 
+## Install Casks
+
+```sh
+brew tap nwalker85/tools
+brew install --cask photon
+```
+
+From the private Forgejo tap instead: `brew install --cask nate/tools/photon`.
+
 ## Repository Model
 
-- Installable formulae live only under `Formula/`.
+- Installable formulae live under `Formula/`; casks live under `Casks/`.
+- Public download casks may use public HTTPS release URLs (for example Photon's
+  public GitHub release `nwalker85/photon-releases`, tag `latest`).
+- `Casks/photon.rb` is rendered by Photon's `scripts/release-photon.sh publish`
+  with the published DMG version and sha256, and committed to the public GitHub
+  tap `nwalker85/homebrew-tools` main; mirror the same file here for the
+  canonical Forgejo tap. Do not edit its version or sha256 by hand. The cask
+  installs `Photon.app` and links the app binary as `photon`, so OTA updates and
+  `brew upgrade --cask photon` update both the desktop app and the CLI.
 - CLI source code lives in its own repo, tagged with SemVer releases.
 - Formulae should point at Forgejo git tags over SSH for private tools.
 - Do not vendor large source trees or generated binaries into the tap.
@@ -45,7 +62,8 @@ Strict audit, source installation, and formula tests run later on a trusted
 macOS release host with authorized private-source access. When
 `scripts/ci-validate` is invoked on such a host, it runs the strict offline
 audit; formula installation and `brew test` remain explicit release-gate
-commands.
+commands. Cask files under `Casks/` get a Ruby syntax check in CI and a
+`brew audit --cask --strict` check when Homebrew is available.
 
 See:
 
@@ -66,3 +84,9 @@ See:
 | `labmon` | Lab health and coding-agent presence dashboard |
 | `noise-watch` | macOS audio/notification diagnostics |
 | `reclaim-space` | Rust/Ratatui disk cleanup cockpit |
+
+## Casks
+
+| Cask | Purpose |
+| --- | --- |
+| `photon` | Photon desktop app and CLI; OTA and `brew upgrade` update both |

@@ -23,6 +23,7 @@ ruby_bin="${RUBY:-ruby}"
 shopt -s nullglob
 test_files=("$repo_root"/test/*_test.rb)
 formulae=("$repo_root"/Formula/*.rb)
+casks=("$repo_root"/Casks/*.rb)
 yaml_files=(
   "$repo_root"/.forgejo/workflows/*.yml
   "$repo_root"/.forgejo/workflows/*.yaml
@@ -42,6 +43,16 @@ fi
 echo "RUN formula syntax and policy gate"
 "$ruby_bin" "$script_dir/validate-formulae" --root "$repo_root"
 echo "PASS formula syntax and policy gate"
+
+if (( ${#casks[@]} > 0 )); then
+  echo "RUN cask syntax gate"
+  for cask in "${casks[@]}"; do
+    "$ruby_bin" -c "$cask" >/dev/null
+  done
+  echo "PASS cask syntax gate"
+else
+  echo "SKIP cask syntax gate: no Casks/*.rb files yet"
+fi
 
 if (( ${#yaml_files[@]} == 0 )); then
   echo "FAIL YAML syntax gate: no workflow, policy, or release-candidate YAML files found" >&2
@@ -77,6 +88,16 @@ if command -v brew >/dev/null 2>&1; then
     HOMEBREW_NO_INSTALL_FROM_API=1 \
     HOMEBREW_CACHE="$audit_cache" \
     brew audit --formula --strict --display-filename "${formula_names[@]}"
+  if (( ${#casks[@]} > 0 )); then
+    cask_names=()
+    for cask in "${casks[@]}"; do
+      cask_names+=("nate/tools/$(basename "$cask" .rb)")
+    done
+    HOMEBREW_NO_AUTO_UPDATE=1 \
+      HOMEBREW_NO_INSTALL_FROM_API=1 \
+      HOMEBREW_CACHE="$audit_cache" \
+      brew audit --cask --strict --display-filename "${cask_names[@]}"
+  fi
 else
   echo "SKIP brew audit: release-only; brew is unavailable on this runner; run on a trusted macOS release host"
 fi
