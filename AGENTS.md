@@ -17,6 +17,15 @@ This repository is Nate's private Homebrew tap for local CLI tools.
 - Do not hardcode tokens or credentials.
 - Keep formulae source-built unless a bottle pipeline exists.
 
+## Cask Rules
+
+- Keep casks under `Casks/`.
+- Public download casks may use public HTTPS release URLs (Photon uses the
+  public GitHub release `nwalker85/photon-releases`, tag `latest`).
+- Do not hand-edit `Casks/photon.rb` version or sha256: Photon's
+  `scripts/release-photon.sh publish` renders the file from the published DMG.
+- Do not hardcode tokens or credentials.
+
 ## Verification
 
 ```sh
@@ -24,6 +33,10 @@ ruby -c Formula/noise-watch.rb
 brew audit --formula Formula/noise-watch.rb
 brew install --build-from-source Formula/noise-watch.rb
 brew test noise-watch
+
+ruby -c Casks/photon.rb
+brew audit --cask --strict nate/tools/photon
+brew install --cask photon
 ```
 
 Some formulae may be macOS-only. Run build verification on macOS when the
