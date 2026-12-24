@@ -6,8 +6,7 @@ cask "photon" do
   version "1.15.1"
   sha256 "745adb664c95b973685cf061485a66262c0209a0226080ced32de8c81694632c"
 
-  url "https://github.com/nwalker85/photon-releases/releases/download/latest/Photon_#{version}_aarch64.dmg",
-      verified: "github.com/nwalker85/photon-releases/"
+  url "https://github.com/nwalker85/photon-releases/releases/download/latest/Photon_#{version}_aarch64.dmg"
   name "Photon"
   desc "Sovereign local-first Markdown notebook and execution environment"
   homepage "https://github.com/nwalker85/photon"
