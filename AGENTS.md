@@ -24,6 +24,9 @@ This repository is Nate's private Homebrew tap for local CLI tools.
   public GitHub release `nwalker85/photon-releases`, tag `latest`).
 - Do not hand-edit `Casks/photon.rb` version or sha256: Photon's
   `scripts/release-photon.sh publish` renders the file from the published DMG.
+- Homebrew 7 or later refuses casks from untrusted third-party taps. Document
+  `brew trust --cask <tap>/photon` before `brew install --cask photon` for
+  public taps.
 - Do not hardcode tokens or credentials.
 
 ## Verification

@@ -22,8 +22,13 @@ brew install nate/tools/import-backup
 
 ```sh
 brew tap nwalker85/tools
+brew trust --cask nwalker85/tools/photon
 brew install --cask photon
 ```
+
+Homebrew 7 or later requires `brew trust --cask nwalker85/tools/photon` before
+it loads the cask from this third-party tap. Skip that line on older Homebrew
+versions.
 
 From the private Forgejo tap instead: `brew install --cask nate/tools/photon`.
 
