@@ -3,14 +3,14 @@ tool: yager
 upstream:
   repository: nate/yager
 evidence:
-  observed_at: "2026-12-22"
+  observed_at: "2026-12-28"
   source: live-forgejo-signed-tag-and-isolated-source-build
   tags:
-    - v0.1.34
+    - v0.1.35
 release:
   status: tagged-and-verified
-  tag: v0.1.34
-  revision: 04644e988f9855bc416f4f50bc30045ec04d64fd
+  tag: v0.1.35
+  revision: f0787bf664649189c13e7e4a69f98ead5ad1dd37
   source_url: ssh://git@hrafngud.ravenmask.net:2222/nate/yager.git
   archive_sha256:
 formula:
@@ -24,7 +24,7 @@ build:
   artifact: bin/yager
 smoke:
   command: yager --version && yager --help
-  expected: "version stdout: ullr 0.1.34; help contains: agent harness"
+  expected: "version stdout: ullr 0.1.35; help contains: agent harness"
   result: pending
 operational:
   smoke_scope: Packaging-only; version/help do not start an interactive Fenrir-backed session.
@@ -32,7 +32,7 @@ operational:
     - Configure the local Yager TOML and identity plane for a real interactive run.
     - Fenrir/Bifrost availability is required for full agent-harness operation.
 requirements:
-  tag: Live Forgejo v0.1.34 annotated tag verified (peels to the recorded commit).
+  tag: Live Forgejo v0.1.35 annotated tag verified (peels to the recorded commit).
   revision: Live tag revision resolved to the recorded full commit.
   source_verification: Canonical Forgejo SSH URL and tag resolution verified with git ls-remote.
   archive_sha256: Not applicable because the formula uses a tag plus commit-pinned git source.
