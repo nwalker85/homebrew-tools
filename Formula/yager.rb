@@ -6,7 +6,7 @@ class Yager < Formula
   homepage "http://hrafngud.ravenmask.net:3300/nate/yager"
   url "ssh://git@hrafngud.ravenmask.net:2222/nate/yager.git",
       tag:      "v0.1.36",
-      revision: "5fe18e57c009b38321ecdaad7dda804a2b37d78c"
+      revision: "f34130eed3995ffd59140194a31c738a09dd3bc9"
   license :cannot_represent
 
   depends_on "rust" => :build
