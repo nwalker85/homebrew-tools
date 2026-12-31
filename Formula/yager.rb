@@ -45,6 +45,10 @@ class Yager < Formula
     inreplace "Cargo.toml",
       %r{ratatoskr-transport-iroh = \{ git = "http://[^"]+/nate/ratatoskr\.git", branch = "main", package = "ratatoskr-transport-iroh", optional = true \}},
       'ratatoskr-transport-iroh = { path = "vendor/ratatoskr/crates/ratatoskr-transport-iroh", optional = true }'
+    # RP-07: inject the release version into Cargo.toml inside the build
+    # sandbox so the binary reports the released version without committing an
+    # artificial version bump to git history.
+    inreplace "Cargo.toml", /^version = ".*"/, "version = \"#{version}\""
     system "cargo", "install", "--path", ".", "--root", prefix
   end
 
