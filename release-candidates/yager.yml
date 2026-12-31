@@ -3,14 +3,14 @@ tool: yager
 upstream:
   repository: nate/yager
 evidence:
-  observed_at: "2026-12-28"
+  observed_at: "2026-12-31"
   source: live-forgejo-signed-tag-and-isolated-source-build
   tags:
-    - v0.1.36
+    - v0.1.37
 release:
   status: tagged-and-verified
-  tag: v0.1.36
-  revision: 5fe18e57c009b38321ecdaad7dda804a2b37d78c
+  tag: v0.1.37
+  revision: 14c4a8ec371fd21342c800ac99d9902a67cd41c5
   source_url: ssh://git@hrafngud.ravenmask.net:2222/nate/yager.git
   archive_sha256:
 formula:
@@ -24,7 +24,7 @@ build:
   artifact: bin/yager
 smoke:
   command: yager --version && yager --help
-  expected: "version stdout: ullr 0.1.35; help contains: agent harness"
+  expected: "version stdout: ullr 0.1.37; help contains: agent harness"
   result: pending
 operational:
   smoke_scope: Packaging-only; version/help do not start an interactive Fenrir-backed session.
